@@ -1,0 +1,14 @@
+{
+  "ultimo_ciclo": 0,
+  "totale_tombe": 1280,
+  "aggiornato": "2026-12-01",
+  "prossimo_ciclo": 1,
+  "contenitori": [
+    {
+      "file": "cimitero_0000.json",
+      "tombe": 1280,
+      "anni": "2001-2009"
+    }
+  ],
+  "nota": "1 file = 1 ciclo = 1280 tombe = griglia 32x40. Ogni dominio era vivo nel 2001-2009, ora da verificare."
+}
