@@ -1,0 +1,36 @@
+name: Genera nuovo cimitero
+
+on:
+  schedule:
+    # Ogni notte alle 03:00, genera cimitero_0001, 0002, ecc.
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    # Bottone manuale "Run workflow" da GitHub > Actions
+
+permissions:
+  contents: write
+
+jobs:
+  genera:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Genera nuovo cimitero
+        run: python scripts/genera_cimitero.py
+
+      - name: Commit e push nuovo cimitero
+        run: |
+          git config user.name "cimitero-bot"
+          git config user.email "cimitero-bot@users.noreply.github.com"
+          git add manifest.json cimiteri/
+          # Se non c'è niente di nuovo, non fare commit
+          git diff --cached --quiet && echo "Nessun nuovo cimitero" && exit 0
+          git commit -m "Nuovo cimitero $(cat manifest.json | python3 -c 'import json,sys; print(json.load(sys.stdin)[\"ultimo_ciclo\"])')"
+          git push
