@@ -1,5 +1,5 @@
 {
-  "ultimo_ciclo": 6,
+  "ultimo_ciclo": 7,
   "totale_tombe": 1280,
   "aggiornato": "2026-12-01",
   "prossimo_ciclo": 1,
@@ -11,6 +11,6 @@
     }
   ],
   "nota": "1 file = 1 ciclo = 1280 tombe = griglia 32x40. Ogni dominio era vivo nel 2001-2009, ora da verificare.",
-  "totale_cimiteri": 7,
-  "ultimo_aggiornamento": "cimitero_0006"
+  "totale_cimiteri": 8,
+  "ultimo_aggiornamento": "cimitero_0007"
 }
