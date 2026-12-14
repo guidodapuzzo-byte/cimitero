@@ -1,0 +1,66 @@
+{
+  "info": "Motore EN parallelo - solo per provider stranieri. Non tocca il motore ITA.",
+  "hosting_stranieri": [
+    "wordpress.com",
+    "tumblr.com",
+    "wixsite.com",
+    "jimdo.com",
+    "weebly.com",
+    "livejournal.com",
+    "blog.com"
+  ],
+  "hosting_italiani": [
+    "blogspot.com",
+    "altervista.org",
+    "digilander.libero.it",
+    "supereva.it",
+    "splinder.com",
+    "inwind.it"
+  ],
+  "nomi": [
+    "jessica", "ashley", "emily", "sarah", "mike", "chris", "josh", "alex",
+    "katie", "lauren", "megan", "tiffany", "brittany", "nicole", "amanda", "stephanie",
+    "kevin", "brian", "david", "ryan", "tyler", "justin", "matt", "nick",
+    "hannah", "olivia", "sophie", "chloe", "zoe", "lily", "grace", "ruby",
+    "danny", "andy", "tommy", "billy", "sammy", "johnny", "lucy", "molly"
+  ],
+  "nick": [
+    "angel", "dark", "star", "dream", "baby", "badgirl", "badboy", "xoxo",
+    "emo", "punk", "cute", "sweet", "wild", "crazy", "lonely", "pretty",
+    "shadow", "angelic", "devil", "princess", "prince", "queen", "king",
+    "butterfly", "firefly", "midnight", "sunshine", "moonlight", "stardust",
+    "rockstar", "skater", "goth", "hippie", "rebel", "soul", "heart", "tears"
+  ],
+  "fandom": [
+    "naruto", "bleach", "harrypotter", "twilight", "pokemon", "inuyasha",
+    "deathnote", "onepiece", "dragonball", "sailormoon", "digimon", "yugioh",
+    "kingdomhearts", "finalfantasy", "zelda", "mario", "sonic", "kirby",
+    "gundam", "evangelion", "fullmetal", "fruitsbasket", "ouran", "vampireknight"
+  ],
+  "band": [
+    "greenday", "linkinpark", "goodcharlotte", "avril", "blink182",
+    "evanescence", "mychemicalromance", "falloutboy", "paramore", "simpleplan",
+    "sum41", "theused", "panicatthedisco", "tokiohotel", "30secondstomars",
+    "coldplay", "radiohead", "metallica", "slipknot", "systemofadown"
+  ],
+  "parole": [
+    "love", "forever", "always", "never", "hate", "kiss", "hug", "cry",
+    "smile", "dance", "music", "diary", "secret", "diarygirl", "myworld",
+    "mylife", "myspace", "online", "web", "blog", "thoughts",
+    "random", "confessions", "memories", "dreams", "wishes", "hopes"
+  ],
+  "numeri": [
+    "88", "69", "2005", "2006", "2007", "2008", "123", "143", "4ever",
+    "07", "08", "09", "90", "91", "92", "93", "94", "95", "99", "00", "01",
+    "xoxo", "666", "777", "13", "21", "22"
+  ],
+  "combinazioni": [
+    "nome+numero",
+    "nick+nome",
+    "fandom+numero",
+    "band+numero",
+    "nick+fandom",
+    "nome+parola",
+    "parola+numero"
+  ]
+}
