@@ -23,7 +23,7 @@ jobs:
           python-version: '3.11'
 
       - name: Genera nuovo cimitero
-        run: python scripts/genera_cimitero.py
+        run: python scripts/genera_cimitero_v10.py
 
       - name: Commit e push nuovo cimitero
         run: |
