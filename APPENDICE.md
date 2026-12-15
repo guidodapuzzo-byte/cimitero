@@ -1,4 +1,4 @@
-STRING CEMETERY — Appendice. Siti ancora vivi, trovati dal dispositivo. Clicca e visita, non scrivere dentro.
+STILL RESPONDING — Appendix. Siti che continuano a rispondere, trovati dal dispositivo. Clicca e visita, non scrivere dentro.
 
 https://annavolpe.blogspot.com
 https://lauratriste.blogspot.com
