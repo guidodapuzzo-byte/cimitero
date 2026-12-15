@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>STRING CEMETERY</title>
+<title>STILL RESPONDING</title>
 <style>
   :root{color-scheme: light only}
   html{color-scheme: light only; background:#C0C0C0 !important}
@@ -12,8 +12,11 @@
   a, a:link, a:visited, a:active, a:hover{color:#0000EE !important}
   body{margin:0;background:#C0C0C0;color:#000000;font-family:"Times New Roman",Times,serif;padding:24px 12px 40px}
   .wrap{max-width:600px;margin:0 auto}
-  h1{font-size:26px;color:#000000;margin:0 0 18px;font-weight:bold;text-align:center;letter-spacing:1px}
-  .desc{font-size:16px;line-height:1.5;color:#000000;margin:0 0 22px;text-align:left}
+  h1{font-size:26px;color:#000000;margin:0 0 4px;font-weight:bold;text-align:center;letter-spacing:1px}
+  .subtitle{font-size:15px;font-style:italic;text-align:center;margin:0 0 20px;color:#000000}
+  .desc{font-size:16px;line-height:1.5;color:#000000;margin:0 0 14px;text-align:left}
+  .structure{font-size:14px;line-height:1.6;margin:0 0 22px;text-align:left}
+  .structure b{font-weight:bold}
   .sep{margin:0 0 22px;font-size:14px;color:#000000;text-align:center;letter-spacing:4px}
   .list{line-height:1.4;text-align:left;font-size:14px}
   .row{display:block;padding:2px 0;word-break:break-all}
@@ -24,14 +27,16 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>STRING CEMETERY</h1>
-  <p class="desc">Alcuni siti continuano a esistere. Sono pagine nate molti anni fa, rimaste ai margini del web, lontane dagli indici e dagli sguardi. Non sono scomparsi. Continuano a rispondere. Questo archivio ne conserva le tracce. La consultazione &egrave; libera. La permanenza, involontaria.</p>
+  <h1>STILL RESPONDING</h1>
+  <p class="subtitle">An observatory of digital existence.</p>
+  <p class="desc">Alcuni siti continuano a rispondere. Sono pagine nate molti anni fa, rimaste ai margini del web, lontane dagli indici e dagli sguardi. Questo osservatorio non guarda solo ci&ograve; che &egrave; morto, ma ci&ograve; che continua a rispondere, ci&ograve; che resiste e ci&ograve; che forse non &egrave; mai esistito. Questo archivio ne conserva le tracce. La consultazione &egrave; libera. La permanenza, involontaria.</p>
+  <div class="structure"><b>01 &mdash; OBSERVATORY</b><br>La macchina, l&rsquo;osservazione dei domini.<br><b>02 &mdash; APPENDIX</b><br>L&rsquo;archivio pubblico dei domini che continuano a rispondere.</div>
   <div class="sep">* * *</div>
   <div class="list" id="list"></div>
   <div class="foot" id="foot">&mdash;</div>
 </div>
 <script>
-const FALLBACK = ["https://annavolpe.blogspot.com","https://lauratriste.blogspot.com","https://luffy88.blogspot.com","https://jlo90.blogspot.com","https://bonjovi00.blogspot.com","https://deborasorriso.blogspot.com","https://pikachu85.blogspot.com","https://bleach2001.blogspot.com","https://akane95.blogspot.com","https://kagome00.blogspot.com","https://lorenzovita.blogspot.com","https://goku85.blogspot.com","https://alessiafelice.blogspot.com","https://federicastella.blogspot.com","https://beyonce2007.blogspot.com","https://dolcelupo.blogspot.com","https://gundam666.blogspot.com","https://greenday666.blogspot.com","https://pikachu02.blogspot.com","https://alessandrosole.blogspot.com","https://sakura88.blogspot.com","https://blue87.blogspot.com","https://beatles10.blogspot.com","https://gohan2007.blogspot.com","https://danielenotte.blogspot.com","https://aledolce.blogspot.com","https://luffy7.blogspot.com","https://matteostella.blogspot.com","https://gian84.altervista.org","https://digimon7.blogspot.com","https://chiaravento.blogspot.com","https://fracoraggio.blogspot.com","https://vitaluna.blogspot.com","https://amorefarfalla.blogspot.com","https://rock00.blogspot.com","https://jlo00.blogspot.com","https://goodcharlotte00.blogspot.com","https://martatesoro.blogspot.com","https://sarapiccola.blogspot.com","https://blue94.blogspot.com","https://netirene.blogspot.com","https://goku69.blogspot.com","https://silvialuna.blogspot.com","https://gohan10.blogspot.com","https://felicegatto.blogspot.com","https://matrixanna.blogspot.com","https://vitadiamante.blogspot.com","https://piccolodrago.blogspot.com","https://piccolafiamma.blogspot.com","https://sasuke93.blogspot.com","https://internetlucia.blogspot.com","https://naruto92.blogspot.com","https://avril94.blogspot.com","https://nobita7.blogspot.com","https://pikachu87.blogspot.com","https://phoenix95.blogspot.com","https://danieleultras2006.blogspot.com","https://starlacrima69.wordpress.com","https://ottoottotre93.blog.com","https://martinastelle.blog.com","https://marco_pantera2003.tumblr.com","https://davidegattuso2004.digilander.libero.it","https://xx_crystal_xx.supereva.it","https://badgirlkevin.livejournal.com","https://avril22.jimdo.com","https://goodcharlotteexoxo.blog.com","https://lucyrandom.weebly.com","https://wildpokemon.wixsite.com","https://cry92.wordpress.com","https://evanescence88.wordpress.com","https://radiohead2005.jimdo.com","https://twilight90.tumblr.com","https://blink182666.tumblr.com","https://slipknot21.wixsite.com","https://metallica2007.livejournal.com","https://paolo666.inwind.it","https://stella2001.blogspot.com","https://silvia123.altervista.org"];
+const FALLBACK = ["https://annavolpe.blogspot.com","https://lauratriste.blogspot.com","https://luffy88.blogspot.com","https://jlo90.blogspot.com","https://bonjovi00.blogspot.com","https://deborasorriso.blogspot.com","https://pikachu85.blogspot.com","https://bleach2001.blogspot.com","https://akane95.blogspot.com","https://kagome00.blogspot.com","https://lorenzovita.blogspot.com","https://goku85.blogspot.com","https://alessiafelice.blogspot.com","https://federicastella.blogspot.com","https://beyonce2007.blogspot.com","https://dolcelupo.blogspot.com","https://gundam666.blogspot.com","https://greenday666.blogspot.com","https://pikachu02.blogspot.com","https://alessandrosole.blogspot.com","https://sakura88.blogspot.com","https://blue87.blogspot.com","https://beatles10.blogspot.com","https://gohan2007.blogspot.com","https://danielenotte.blogspot.com","https://aledolce.blogspot.com","https://luffy7.blogspot.com","https://matteostella.blogspot.com","https://gian84.altervista.org","https://digimon7.blogspot.com","https://chiaravento.blogspot.com","https://fracoraggio.blogspot.com","https://vitaluna.blogspot.com","https://amorefarfalla.blogspot.com","https://rock00.blogspot.com","https://jlo00.blogspot.com","https://goodcharlotte00.blogspot.com","https://martatesoro.blogspot.com","https://sarapiccola.blogspot.com","https://blue94.blogspot.com","https://netirene.blogspot.com","https://goku69.blogspot.com","https://silvialuna.blogspot.com","https://gohan10.blogspot.com","https://felicegatto.blogspot.com","https://matrixanna.blogspot.com","https://vitadiamante.blogspot.com","https://piccolodrago.blogspot.com","https://piccolafiamma.blogspot.com","https://sasuke93.blogspot.com","https://internetlucia.blogspot.com","https://naruto92.blogspot.com","https://avril94.blogspot.com","https://nobita7.blogspot.com","https://pikachu87.blogspot.com","https://phoenix95.blogspot.com","https://starlacrima69.wordpress.com","https://lucyrandom.weebly.com","https://evanescence88.wordpress.com","https://twilight90.tumblr.com","https://stella2001.blogspot.com"];
 function fmtDate(d){ try{ return d.toLocaleString("it-IT",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}); }catch(e){ return d.toString(); } }
 async function load(){
   let all = FALLBACK;
