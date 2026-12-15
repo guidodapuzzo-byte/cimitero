@@ -1,0 +1,68 @@
+# pulisci_appendice.py - pulisce APPENDICE.md attuale
+# Rileggie ogni URL con lo stesso controllo soft-404 e toglie i morti.
+# Da lanciare una volta da Actions: python scripts/pulisci_appendice.py
+# Poi fai commit. La pagina web si aggiorna da sola.
+
+import requests, os
+
+APPENDICE = "APPENDICE.md"
+FRASI_MORTE = [
+    "blog non trovato", "blog not found",
+    "questo blog e stato rimosso", "questo blog e' stato rimosso",
+    "this blog has been removed", "this blog is no longer available",
+    "is no longer available", "il blog che stavi cercando non esiste",
+    "il blog che stai cercando non esiste", "non esiste alcun blog",
+    "blog does not exist", "does not exist",
+    "there's nothing here", "there is nothing here",
+    "couldn't find", "could not find",
+    "pagina non trovata", "page not found",
+    "pagina non esiste", "sito non trovato", "site not found",
+    "this tumblr has been deleted", "this site has been archived",
+    "blog rimosso", "blog cancellato", "blog deleted",
+    "account suspended", "account sospeso",
+    "this page is no longer available",
+]
+PAROLE_PARKING = ["dominio in vendita", "domain for sale", "buy this domain", "parcheggiato", "sedo.com", "in vendita"]
+
+def e_morto(url):
+    try:
+        clean = url.replace("https://","").replace("http://","")
+        r = requests.get("https://" + clean, timeout=10, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
+        if r.status_code != 200:
+            return True, f"HTTP {r.status_code}"
+        testo = r.text.lower()
+        for frase in FRASI_MORTE:
+            if frase in testo:
+                return True, frase
+        for p in PAROLE_PARKING:
+            if p in testo:
+                return True, f"parking {p}"
+        if len(r.text) < 1500 and ("not found" in testo or "non trovato" in testo or "removed" in testo):
+            return True, "corta+errore"
+        return False, "vivo"
+    except Exception as e:
+        return True, str(e)[:60]
+
+def main():
+    with open(APPENDICE, encoding="utf-8") as f:
+        righe = f.read().splitlines()
+    intro = righe[:2]
+    urls = [r.strip() for r in righe[2:] if r.strip().startswith("http")]
+    vivi = []
+    morti = []
+    for u in urls:
+        morto, motivo = e_morto(u)
+        if morto:
+            print(f"MORTO {u} - {motivo}")
+            morti.append(u)
+        else:
+            vivi.append(u)
+    with open(APPENDICE, "w", encoding="utf-8") as f:
+        f.write(intro[0] + "\n")
+        f.write("\n")
+        for u in vivi:
+            f.write(u + "\n")
+    print(f"Pulito: {len(vivi)} vivi tenuti, {len(morti)} tolti, da {len(urls)}")
+
+if __name__ == "__main__":
+    main()
