@@ -1,0 +1,34 @@
+name: Pulisci Appendice
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pulisci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installa requests
+        run: pip install requests
+
+      - name: Pulisci APPENDICE.md
+        run: python scripts/pulisci_appendice.py
+
+      - name: Commit APPENDICE pulita
+        run: |
+          git config user.name "cimitero-bot"
+          git config user.email "cimitero-bot@users.noreply.github.com"
+          git add APPENDICE.md
+          git diff --cached --quiet && echo "Nessun cambiamento" && exit 0
+          git commit -m "Pulisci appendice - tolti soft-404"
+          git push
