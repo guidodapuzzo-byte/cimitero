@@ -33,23 +33,28 @@
   <div class="foot" id="foot">&mdash;</div>
 </div>
 <script>
-const FALLBACK = ["https://annavolpe.blogspot.com","https://lauratriste.blogspot.com","https://luffy88.blogspot.com","https://jlo90.blogspot.com","https://bonjovi00.blogspot.com","https://deborasorriso.blogspot.com","https://pikachu85.blogspot.com","https://bleach2001.blogspot.com","https://akane95.blogspot.com","https://kagome00.blogspot.com","https://lorenzovita.blogspot.com","https://goku85.blogspot.com","https://alessiafelice.blogspot.com","https://federicastella.blogspot.com","https://beyonce2007.blogspot.com","https://dolcelupo.blogspot.com","https://gundam666.blogspot.com","https://greenday666.blogspot.com","https://pikachu02.blogspot.com","https://alessandrosole.blogspot.com","https://sakura88.blogspot.com","https://blue87.blogspot.com","https://beatles10.blogspot.com","https://gohan2007.blogspot.com","https://danielenotte.blogspot.com","https://aledolce.blogspot.com","https://luffy7.blogspot.com","https://matteostella.blogspot.com","https://gian84.altervista.org","https://digimon7.blogspot.com","https://chiaravento.blogspot.com","https://fracoraggio.blogspot.com","https://vitaluna.blogspot.com","https://amorefarfalla.blogspot.com","https://rock00.blogspot.com","https://jlo00.blogspot.com","https://goodcharlotte00.blogspot.com","https://martatesoro.blogspot.com","https://sarapiccola.blogspot.com","https://blue94.blogspot.com","https://netirene.blogspot.com","https://goku69.blogspot.com","https://silvialuna.blogspot.com","https://gohan10.blogspot.com","https://felicegatto.blogspot.com","https://matrixanna.blogspot.com","https://vitadiamante.blogspot.com","https://piccolodrago.blogspot.com","https://piccolafiamma.blogspot.com","https://sasuke93.blogspot.com","https://internetlucia.blogspot.com","https://naruto92.blogspot.com","https://avril94.blogspot.com","https://nobita7.blogspot.com","https://pikachu87.blogspot.com","https://phoenix95.blogspot.com","https://starlacrima69.wordpress.com","https://lucyrandom.weebly.com","https://evanescence88.wordpress.com","https://twilight90.tumblr.com","https://stella2001.blogspot.com"];
 function fmtDate(d){ try{ return d.toLocaleString("it-IT",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}); }catch(e){ return d.toString(); } }
 async function load(){
-  let all = FALLBACK;
   let lastMod = null;
   try{
-    const r = await fetch("APPENDICE.md");
+    const r = await fetch("APPENDICE.md?v=" + Date.now());
     if(r.ok){
       const lm = r.headers.get("Last-Modified");
       if(lm) lastMod = new Date(lm);
       const t = await r.text();
-      const urls2 = t.split("\n").map(s=>s.trim()).filter(s=>s.startsWith("http")).filter((v,i,a)=>a.indexOf(v)===i);
-      if(urls2.length) all = urls2;
+      const urls = t.split("\n").map(s=>s.trim()).filter(s=>s.startsWith("http")).filter((v,i,a)=>a.indexOf(v)===i);
+      if(urls.length){
+        document.getElementById("list").innerHTML = urls.map(u => `<div class="row"><a href="${u}">${u.replace("https://","")}</a></div>`).join("");
+      } else {
+        document.getElementById("list").textContent = "Archivio non disponibile.";
+      }
+    } else {
+      document.getElementById("list").textContent = "Archivio non disponibile.";
     }
-  }catch(e){}
+  }catch(e){
+    document.getElementById("list").textContent = "Archivio non disponibile.";
+  }
   if(!lastMod){ try{ lastMod = new Date(document.lastModified); }catch(e){} }
-  document.getElementById("list").innerHTML = all.map(u => `<div class="row"><a href="${u}">${u.replace("https://","")}</a></div>`).join("");
   if(lastMod && !isNaN(lastMod)) document.getElementById("foot").textContent = fmtDate(lastMod);
 }
 load();
