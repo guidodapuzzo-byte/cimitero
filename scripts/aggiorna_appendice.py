@@ -2,13 +2,14 @@
 # Viene chiamato dall'Action dopo aver generato il nuovo cimitero
 # Legge i JSON del nuovo cimitero, prende gli URL vivi (200), li aggiunge in fondo a APPENDICE.md senza duplicati
 # L'appendice ha solo 2 righe iniziali + lista URL, nient'altro
+# V3: SUPEREVA ESCLUSO - wildcard, qualsiasi sottodominio risponde 200 con lo stesso portale
 
 import json
 import os
 import glob
 
 APPENDICE = "APPENDICE.md"
-INTRO_1 = "STRING CEMETERY — Appendice. Siti ancora vivi, trovati dal dispositivo. Clicca e visita, non scrivere dentro."
+INTRO_1 = "STILL RESPONDING — Appendix. Siti ancora vivi. Consultazione libera."
 INTRO_2 = ""
 
 def leggi_appendice_esistente():
@@ -68,13 +69,19 @@ def main():
     numero = trova_nuovo_cimitero()
     nuovi = raccogli_vivi(numero)
     aggiunti = 0
+    scartati_supereva = 0
     with open(APPENDICE, "a", encoding="utf-8") as f:
         for url in nuovi:
+            # SUPEREVA ESCLUSO: wildcard, qualsiasi sottodominio risponde 200 con lo stesso portale
+            if "supereva.it" in url.lower():
+                print(f"SCARTATO supereva {url}")
+                scartati_supereva += 1
+                continue
             if url not in esistenti:
                 f.write(url + "\n")
                 esistenti.add(url)
                 aggiunti += 1
-    print(f"Appendice aggiornata: {aggiunti} nuovi da cimitero {numero:04d}, totale {len(esistenti)}")
+    print(f"Appendice aggiornata: {aggiunti} nuovi da cimitero {numero:04d}, {scartati_supereva} supereva scartati, totale {len(esistenti)}")
 
 if __name__ == "__main__":
     main()
