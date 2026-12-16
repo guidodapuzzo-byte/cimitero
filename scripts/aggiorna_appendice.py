@@ -3,13 +3,14 @@
 # Legge i JSON del nuovo cimitero, prende gli URL vivi (200), li aggiunge in fondo a APPENDICE.md senza duplicati
 # L'appendice ha solo 2 righe iniziali + lista URL, nient'altro
 # V3: SUPEREVA ESCLUSO - wildcard, qualsiasi sottodominio risponde 200 con lo stesso portale
+# V4: INTRO allineata ad APPENDICE.md + se APPENDICE.md manca, la ricrea con intro
 
 import json
 import os
 import glob
 
 APPENDICE = "APPENDICE.md"
-INTRO_1 = "STILL RESPONDING — Appendix. Siti ancora vivi. Consultazione libera."
+INTRO_1 = "STILL RESPONDING — Appendix. Siti che continuano a rispondere, trovati dal dispositivo. Clicca e visita, non scrivere dentro."
 INTRO_2 = ""
 
 def leggi_appendice_esistente():
@@ -63,6 +64,12 @@ def raccogli_vivi(numero):
     return vivi
 
 def main():
+    # Se APPENDICE.md non esiste o è vuota, creala subito con l'intro giusta
+    # Così non resta mai un file senza intro
+    if not os.path.exists(APPENDICE) or os.path.getsize(APPENDICE) == 0:
+        with open(APPENDICE, "w", encoding="utf-8") as f:
+            f.write(INTRO_1 + "\n")
+            f.write("\n")
     esistenti, intro = leggi_appendice_esistente()
     if not intro:
         intro = [INTRO_1, INTRO_2]
