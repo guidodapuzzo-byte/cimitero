@@ -2,6 +2,7 @@
 # Rileggie ogni URL con lo stesso controllo soft-404 e toglie i morti.
 # Da lanciare una volta da Actions: python scripts/pulisci_appendice.py
 # Poi fai commit. La pagina web si aggiorna da sola.
+# V3: SUPEREVA ESCLUSO - wildcard, qualsiasi sottodominio risponde 200 con lo stesso portale
 
 import requests, os
 
@@ -25,6 +26,9 @@ FRASI_MORTE = [
 PAROLE_PARKING = ["dominio in vendita", "domain for sale", "buy this domain", "parcheggiato", "sedo.com", "in vendita"]
 
 def e_morto(url):
+    # SUPEREVA ESCLUSO: wildcard, qualsiasi sottodominio risponde 200 con lo stesso portale
+    if "supereva.it" in url.lower():
+        return True, "supereva - wildcard"
     try:
         clean = url.replace("https://","").replace("http://","")
         r = requests.get("https://" + clean, timeout=10, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
@@ -50,11 +54,14 @@ def main():
     urls = [r.strip() for r in righe[2:] if r.strip().startswith("http")]
     vivi = []
     morti = []
+    rimossi_supereva = 0
     for u in urls:
         morto, motivo = e_morto(u)
         if morto:
             print(f"MORTO {u} - {motivo}")
             morti.append(u)
+            if "supereva" in motivo:
+                rimossi_supereva += 1
         else:
             vivi.append(u)
     with open(APPENDICE, "w", encoding="utf-8") as f:
@@ -62,7 +69,7 @@ def main():
         f.write("\n")
         for u in vivi:
             f.write(u + "\n")
-    print(f"Pulito: {len(vivi)} vivi tenuti, {len(morti)} tolti, da {len(urls)}")
+    print(f"Pulito: {len(vivi)} vivi tenuti, {len(morti)} tolti ({rimossi_supereva} supereva), da {len(urls)}")
 
 if __name__ == "__main__":
     main()
