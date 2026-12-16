@@ -1,6 +1,5 @@
 STILL RESPONDING — Appendix. Siti che continuano a rispondere, trovati dal dispositivo. Clicca e visita, non scrivere dentro.
 
-https://lauratriste.blogspot.com
 https://bleach2001.blogspot.com
 https://alessiafelice.blogspot.com
 https://matteostella.blogspot.com
@@ -12,7 +11,6 @@ https://kevin93.wordpress.com
 https://ryanmyworld.wordpress.com
 https://naruto07.wordpress.com
 https://jessica22.weebly.com
-https://onepiece94.blogspot.com
 https://badboyjohnny.weebly.com
 https://tokiohotel2008.weebly.com
 https://avril21.wordpress.com
@@ -48,14 +46,12 @@ https://myworld777.wordpress.com
 https://badgirlpokemon.wordpress.com
 https://luffy85.blogspot.com
 https://angelicdeathnote.wordpress.com
-https://danielestella.blogspot.com
 https://butterflyinuyasha.wordpress.com
 https://davidkiss.wordpress.com
 https://tommy22.weebly.com
 https://hannah07.wordpress.com
 https://punkmolly.wordpress.com
 https://dance2005.wordpress.com
-https://riccardo88.blogspot.com
 https://random2008.wordpress.com
 https://zoe69.wordpress.com
 https://onepiece09.wordpress.com
@@ -64,14 +60,12 @@ https://marco88.altervista.org
 https://xoxoashley.wordpress.com
 https://sum4191.wordpress.com
 https://kevinmusic.weebly.com
-https://amore02.blogspot.com
 https://amanda21.tumblr.com
 https://webxoxo.wordpress.com
 https://punkinuyasha.wordpress.com
 https://shadownick.wordpress.com
 https://princedeathnote.wordpress.com
 https://sophielove.weebly.com
-https://sakura2003.blogspot.com
 https://darkmario.wordpress.com
 https://alexlove.weebly.com
 https://mychemicalromance143.wordpress.com
