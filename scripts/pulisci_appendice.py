@@ -4,6 +4,7 @@
 # Poi fai commit. La pagina web si aggiorna da sola.
 # V3: SUPEREVA ESCLUSO - wildcard, qualsiasi sottodominio risponde 200 con lo stesso portale
 # V4: + TOGLIE DUPLICATI - tiene solo la prima occorrenza di ogni URL
+# V5: + WORDPRESS TYPO - "doesn't exist" / "do you want to register" / redirect a wordpress.com/typo
 
 import requests, os
 
@@ -15,6 +16,8 @@ FRASI_MORTE = [
     "is no longer available", "il blog che stavi cercando non esiste",
     "il blog che stai cercando non esiste", "non esiste alcun blog",
     "blog does not exist", "does not exist",
+    "doesn't exist", "doesn\u2019t exist", "doesnt exist",
+    "do you want to register", "want to register",
     "there's nothing here", "there is nothing here",
     "couldn't find", "could not find",
     "pagina non trovata", "page not found",
@@ -35,6 +38,10 @@ def e_morto(url):
         r = requests.get("https://" + clean, timeout=10, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
         if r.status_code != 200:
             return True, f"HTTP {r.status_code}"
+        # WORDPRESS TYPO: sito inesistente -> redirect a wordpress.com/typo/?...
+        # Esempio: soulamanda.wordpress.com -> "soulamanda.wordpress.com doesn't exist"
+        if "wordpress.com/typo" in r.url.lower():
+            return True, "wordpress typo - doesn't exist"
         testo = r.text.lower()
         for frase in FRASI_MORTE:
             if frase in testo:
