@@ -3,6 +3,7 @@
 # Da lanciare una volta da Actions: python scripts/pulisci_appendice.py
 # Poi fai commit. La pagina web si aggiorna da sola.
 # V3: SUPEREVA ESCLUSO - wildcard, qualsiasi sottodominio risponde 200 con lo stesso portale
+# V4: + TOGLIE DUPLICATI - tiene solo la prima occorrenza di ogni URL
 
 import requests, os
 
@@ -54,8 +55,16 @@ def main():
     urls = [r.strip() for r in righe[2:] if r.strip().startswith("http")]
     vivi = []
     morti = []
+    duplicati = []
+    visti = set()
     rimossi_supereva = 0
     for u in urls:
+        chiave = u.lower().strip()
+        if chiave in visti:
+            print(f"DUPLICATO {u} - tolto, tenuto il primo")
+            duplicati.append(u)
+            continue
+        visti.add(chiave)
         morto, motivo = e_morto(u)
         if morto:
             print(f"MORTO {u} - {motivo}")
@@ -69,7 +78,7 @@ def main():
         f.write("\n")
         for u in vivi:
             f.write(u + "\n")
-    print(f"Pulito: {len(vivi)} vivi tenuti, {len(morti)} tolti ({rimossi_supereva} supereva), da {len(urls)}")
+    print(f"Pulito: {len(vivi)} vivi tenuti, {len(morti)} tolti ({rimossi_supereva} supereva), {len(duplicati)} duplicati tolti, da {len(urls)}")
 
 if __name__ == "__main__":
     main()
