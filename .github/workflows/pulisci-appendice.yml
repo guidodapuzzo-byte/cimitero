@@ -6,6 +6,12 @@ on:
 permissions:
   contents: write
 
+# Stesso gruppo del workflow notturno (28 dicembre 2026): mai due
+# scritture su main insieme; chi arriva dopo aspetta, non cancella.
+concurrency:
+  group: cimitero-scrittura-main
+  cancel-in-progress: false
+
 jobs:
   pulisci:
     runs-on: ubuntu-latest
@@ -31,4 +37,10 @@ jobs:
           git add APPENDICE.md
           git diff --cached --quiet && echo "Nessun cambiamento" && exit 0
           git commit -m "Pulisci appendice - tolti soft-404"
-          git push
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push; then ok=1; break; fi
+            echo "Push rifiutato, riprovo dopo rebase ($i/3)"
+            sleep 10
+          done
+          [ "$ok" = 1 ] || { echo "Push fallito dopo 3 tentativi"; exit 1; }

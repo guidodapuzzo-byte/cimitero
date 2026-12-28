@@ -10,6 +10,13 @@ on:
 permissions:
   contents: write
 
+# Una sola run alla volta (28 dicembre 2026): se una run e' in corso,
+# la successiva aspetta in coda, non la cancella. Stesso gruppo del
+# workflow manuale di pulizia: mai due scritture su main insieme.
+concurrency:
+  group: cimitero-scrittura-main
+  cancel-in-progress: false
+
 jobs:
   genera:
     runs-on: ubuntu-latest
@@ -28,6 +35,28 @@ jobs:
       - name: Genera nuovo cimitero
         run: python scripts/genera_cimitero_v10.py
 
+      # Commit intermedio (28 dicembre 2026): il ciclo generato si
+      # salva subito. Se cancello o pulizia cadono dopo, la notte
+      # non si perde e il numero non viene rigenerato con altri
+      # candidati. Push con rebase+retry se main e' avanzato.
+      - name: Commit intermedio del ciclo generato
+        run: |
+          git config user.name "cimitero-bot"
+          git config user.email "cimitero-bot@users.noreply.github.com"
+          git add manifest.json cimiteri/
+          if git diff --cached --quiet; then
+            echo "Nessun ciclo nuovo da salvare"
+          else
+            git commit -m "Nuovo cimitero $(python3 -c 'import json; print(json.load(open("manifest.json"))["ultimo_ciclo"])') generato"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase origin main && git push; then ok=1; break; fi
+              echo "Push rifiutato, riprovo dopo rebase ($i/3)"
+              sleep 10
+            done
+            [ "$ok" = 1 ] || { echo "Push fallito dopo 3 tentativi"; exit 1; }
+          fi
+
       - name: Aggiorna appendice con i nuovi vivi
         run: python scripts/aggiorna_appendice.py
 
@@ -42,4 +71,12 @@ jobs:
           # Se non c'è niente di nuovo, non fare commit
           git diff --cached --quiet && echo "Nessun aggiornamento" && exit 0
           git commit -m "Nuovo cimitero $(cat manifest.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["ultimo_ciclo"])') + appendice aggiornata"
-          git push
+          # Rebase+retry (28 dicembre 2026): se main e' avanzato durante
+          # il lungo run, il push non deve perdere l'intera notte.
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push; then ok=1; break; fi
+            echo "Push rifiutato, riprovo dopo rebase ($i/3)"
+            sleep 10
+          done
+          [ "$ok" = 1 ] || { echo "Push fallito dopo 3 tentativi"; exit 1; }
