@@ -12,6 +12,8 @@
 # - MORTO CERTO (tolto): HTTP 404/410, redirect wordpress.com/typo,
 #   frasi di piattaforma inequivocabili su pagina corta, supereva
 #   wildcard, duplicati.
+# - MORTO CERTO anche: DNS inesistente (NXDOMAIN), come nel cancello
+#   di ingresso: un esistente che perde il DNS non resta incerto per sempre.
 # - INCERTO (tenuto): timeout, errori di rete, 401/403/429, 5xx,
 #   qualsiasi status diverso da 200/404/410. Un retry dopo pausa.
 # - Pausa tra le richieste per non farsi bloccare.
@@ -20,7 +22,7 @@
 #   vivo. Restano solo le frasi che una piattaforma scrive quando
 #   il blog non c'e' piu', e solo se la pagina e' corta.
 
-import requests, os, time
+import requests, os, socket, time
 
 APPENDICE = "APPENDICE.md"
 PAUSA = 0.7          # secondi tra una richiesta e l'altra
@@ -50,6 +52,17 @@ def controlla(url):
         try:
             r = requests.get("https://" + clean, timeout=TIMEOUT,
                              headers={"User-Agent": UA}, allow_redirects=True)
+        except requests.exceptions.ConnectionError as e:
+            causa = e.__cause__ or e
+            testo_err = str(e).lower()
+            if isinstance(causa, socket.gaierror) or "getaddrinfo" in testo_err \
+                    or "name or service not known" in testo_err \
+                    or "nodename nor servname" in testo_err:
+                return "morto", "DNS inesistente"
+            if tentativo == 1:
+                time.sleep(3)
+                continue
+            return "incerto", f"rete: {str(e)[:60]}"
         except Exception as e:
             if tentativo == 1:
                 time.sleep(3)

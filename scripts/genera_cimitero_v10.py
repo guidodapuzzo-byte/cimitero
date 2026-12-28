@@ -104,11 +104,21 @@ def genera_cimitero(numero):
     totale = 1280
     n_ita = int(totale * 0.70)
     n_en = totale - n_ita
+    # Deduplica dentro il ciclo (28 dicembre 2026): senza, ~79/1280
+    # indirizzi si ripetevano e venivano verificati due volte a notte.
+    # Si rigenera finche' gli indirizzi unici non raggiungono la quota.
     urls = []
-    for _ in range(n_ita):
-        urls.append(genera_url_ita())
-    for _ in range(n_en):
-        urls.append(genera_url_en())
+    visti = set()
+    while len(urls) < n_ita:
+        u = genera_url_ita()
+        if u not in visti:
+            visti.add(u)
+            urls.append(u)
+    while len(urls) < totale:
+        u = genera_url_en()
+        if u not in visti:
+            visti.add(u)
+            urls.append(u)
     random.shuffle(urls)
     os.makedirs("cimiteri", exist_ok=True)
     for i in range(8):
