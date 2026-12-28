@@ -38,7 +38,7 @@ jobs:
         run: |
           git config user.name "cimitero-bot"
           git config user.email "cimitero-bot@users.noreply.github.com"
-          git add manifest.json cimiteri/ APPENDICE.md
+          git add manifest.json cimiteri/ APPENDICE.md incerti.json
           # Se non c'è niente di nuovo, non fare commit
           git diff --cached --quiet && echo "Nessun aggiornamento" && exit 0
           git commit -m "Nuovo cimitero $(cat manifest.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["ultimo_ciclo"])') + appendice aggiornata"
