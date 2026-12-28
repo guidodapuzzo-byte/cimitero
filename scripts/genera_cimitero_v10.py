@@ -1,4 +1,4 @@
-# genera_cimitero.py — V10 PARALLELO
+# genera_cimitero_v10.py — V10 PARALLELO
 # Motore ITA invariato per provider italiani
 # Motore EN parallelo solo per provider stranieri
 # 70% ITA / 30% EN in ogni cimitero da 1280 controlli
@@ -27,10 +27,22 @@ def prendi(lista_diz, chiavi_possibili, fallback):
             return lista_diz[k]
     return fallback
 
-ITA_NOMI = prendi(ITA, ["nomi", "nomi_italiani", "parole", "words"], ["anna", "luca", "marco", "giulia"])
-ITA_PAROLE = prendi(ITA, ["parole", "words", "sogni", "dream_words"], ["luna", "sole", "stella", "amore"])
+# Chiavi allineate a dream_words.json (28 dicembre 2026): prima si
+# cercavano "parole"/"fandom", che nel file non esistono, e il motore
+# ITA girava con 4 parole e 3 fandom di ripiego. Ora le stesse liste
+# che legge anche la macchina: emozioni+animali_e_cose come parole,
+# anime+musica+calcio come fandom, nickname tra i nomi.
+def unisci(diz, chiavi, fallback):
+    out = []
+    for k in chiavi:
+        if isinstance(diz.get(k), list):
+            out += diz[k]
+    return out or fallback
+
+ITA_NOMI = unisci(ITA, ["nomi", "nickname"], ["anna", "luca", "marco", "giulia"])
+ITA_PAROLE = unisci(ITA, ["emozioni", "animali_e_cose", "tecnologia"], ["luna", "sole", "stella", "amore"])
 ITA_NUMERI = prendi(ITA, ["numeri", "numbers"], ["88", "69", "2005", "2007"])
-ITA_FANDOM = prendi(ITA, ["fandom", "anime", "cartoni"], ["naruto", "goku", "pikachu"])
+ITA_FANDOM = unisci(ITA, ["anime", "musica", "calcio"], ["naruto", "goku", "pikachu"])
 
 EN_NOMI = EN["nomi"]
 EN_NICK = EN["nick"]
@@ -138,8 +150,23 @@ def genera_cimitero(numero):
             manifest = json.load(f)
     except:
         manifest = {}
+    # Manifest reso vero a ogni ciclo (28 dicembre 2026), stessi
+    # campi e tipi di prima: la macchina legge solo ultimo_ciclo,
+    # ma nessun campo deve dichiarare cose false.
+    import datetime
     manifest["ultimo_ciclo"] = numero
     manifest["totale_cimiteri"] = numero + 1
+    manifest["totale_tombe"] = totale
+    manifest["prossimo_ciclo"] = numero + 1
+    manifest["aggiornato"] = datetime.date.today().isoformat()
+    manifest["ultimo_aggiornamento"] = f"cimitero_{numero:04d}"
+    manifest["contenitori"] = [
+        {"file": f"cimitero_{numero:04d}_{i}.json", "tombe": 160,
+         "anni": "formulati, da verificare"} for i in range(8)
+    ]
+    manifest["nota"] = ("1 ciclo = 1280 indirizzi formulati = griglia 32x40, "
+                        "8 chunk da 160. Indirizzi formulati dal generatore, "
+                        "mai verificati come esistiti: la macchina ripete la domanda.")
     manifest["motore"] = "parallelo ITA 70% / EN 30%"
     with open("manifest.json", "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)

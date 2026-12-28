@@ -93,6 +93,14 @@ def main():
         righe = f.read().splitlines()
     intro = righe[:2]
     urls = [r.strip() for r in righe[2:] if r.strip().startswith("http")]
+    # Promossi stanotte dal cancello (28 dicembre 2026): verificati
+    # vivi poche ore fa, non si riverificano la stessa notte. Il file
+    # esiste solo nel run notturno; nella pulizia manuale e' assente
+    # e il controllo resta integrale.
+    promossi_oggi = set()
+    if os.path.exists("promossi-oggi.txt"):
+        with open("promossi-oggi.txt", encoding="utf-8") as f:
+            promossi_oggi = {r.strip().lower() for r in f if r.strip()}
     vivi, morti, incerti, duplicati = [], [], [], []
     visti = set()
     for u in urls:
@@ -102,6 +110,9 @@ def main():
             duplicati.append(u)
             continue
         visti.add(chiave)
+        if chiave in promossi_oggi:
+            vivi.append(u)
+            continue
         stato, motivo = controlla(u)
         if stato == "morto":
             print(f"MORTO {u} - {motivo}")

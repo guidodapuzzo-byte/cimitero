@@ -172,6 +172,12 @@ def main():
     with open(APPENDICE, "a", encoding="utf-8") as f:
         for url in promossi:
             f.write(url + "\n")
+    # Promossi di stanotte (28 dicembre 2026): gia' verificati vivi
+    # dal cancello, la pulizia della stessa notte li salta invece di
+    # riverificarli. File locale del run, mai committato.
+    with open("promossi-oggi.txt", "w", encoding="utf-8") as f:
+        for url in promossi:
+            f.write(url + "\n")
     with open(INCERTI, "w", encoding="utf-8") as f:
         json.dump(restano, f, ensure_ascii=False, indent=2, sort_keys=True)
     print(f"Ingresso ciclo {numero:04d}: {nuovi} candidati nuovi, "
