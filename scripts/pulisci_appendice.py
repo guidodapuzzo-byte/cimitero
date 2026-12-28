@@ -1,70 +1,87 @@
 # pulisci_appendice.py - pulisce APPENDICE.md attuale
-# Rileggie ogni URL con lo stesso controllo soft-404 e toglie i morti.
-# Da lanciare una volta da Actions: python scripts/pulisci_appendice.py
-# Poi fai commit. La pagina web si aggiorna da sola.
-# V3: SUPEREVA ESCLUSO - wildcard, qualsiasi sottodominio risponde 200 con lo stesso portale
-# V4: + TOGLIE DUPLICATI - tiene solo la prima occorrenza di ogni URL
-# V5: + WORDPRESS TYPO - "doesn't exist" / "do you want to register" / redirect a wordpress.com/typo
+# V6: TOGLIE SOLO I MORTI CERTI. Timeout, 403, 429, 5xx e altri errori
+# di rete NON sono una morte: l'indirizzo resta in appendice.
+# Motivo (verifica 28 dicembre 2026): in una settimana erano usciti 140
+# indirizzi, ricontrollati uno a uno 138 erano vivi, 0 morti certi,
+# 2 incerti (timeout). Il criterio precedente dichiarava morto anche
+# chi non rispondeva una volta sola, e la pulizia quotidiana da
+# GitHub Actions, senza pause tra le richieste, si faceva bloccare
+# dalle piattaforme (429/403/timeout) scambiando il blocco per morte.
+#
+# Regole V6:
+# - MORTO CERTO (tolto): HTTP 404/410, redirect wordpress.com/typo,
+#   frasi di piattaforma inequivocabili su pagina corta, supereva
+#   wildcard, duplicati.
+# - INCERTO (tenuto): timeout, errori di rete, 401/403/429, 5xx,
+#   qualsiasi status diverso da 200/404/410. Un retry dopo pausa.
+# - Pausa tra le richieste per non farsi bloccare.
+# - Frasi generiche ("does not exist", "couldn't find", "in vendita"
+#   ecc.) tolte dalla lista: possono stare nel contenuto di un blog
+#   vivo. Restano solo le frasi che una piattaforma scrive quando
+#   il blog non c'e' piu', e solo se la pagina e' corta.
 
-import requests, os
+import requests, os, time
 
 APPENDICE = "APPENDICE.md"
+PAUSA = 0.7          # secondi tra una richiesta e l'altra
+TIMEOUT = 15
+UA = "Mozilla/5.0 (compatible; STILL-RESPONDING-archivio/1.0; +https://github.com/guidodapuzzo-byte/cimitero)"
+
+# Solo frasi di piattaforma, inequivocabili. Valgono solo su pagina corta.
 FRASI_MORTE = [
     "blog non trovato", "blog not found",
     "questo blog e stato rimosso", "questo blog e' stato rimosso",
     "this blog has been removed", "this blog is no longer available",
-    "is no longer available", "il blog che stavi cercando non esiste",
+    "il blog che stavi cercando non esiste",
     "il blog che stai cercando non esiste", "non esiste alcun blog",
-    "blog does not exist", "does not exist",
-    "doesn't exist", "doesn\u2019t exist", "doesnt exist",
-    "do you want to register", "want to register",
-    "there's nothing here", "there is nothing here",
-    "couldn't find", "could not find",
-    "pagina non trovata", "page not found",
-    "pagina non esiste", "sito non trovato", "site not found",
+    "blog does not exist",
     "this tumblr has been deleted", "this site has been archived",
     "blog rimosso", "blog cancellato", "blog deleted",
     "account suspended", "account sospeso",
-    "this page is no longer available",
 ]
-PAROLE_PARKING = ["dominio in vendita", "domain for sale", "buy this domain", "parcheggiato", "sedo.com", "in vendita"]
+PAROLE_PARKING = ["dominio in vendita", "domain for sale", "buy this domain", "sedo.com"]
 
-def e_morto(url):
-    # SUPEREVA ESCLUSO: wildcard, qualsiasi sottodominio risponde 200 con lo stesso portale
+def controlla(url):
+    """Ritorna (stato, motivo): stato in {'vivo', 'morto', 'incerto'}."""
     if "supereva.it" in url.lower():
-        return True, "supereva - wildcard"
-    try:
-        clean = url.replace("https://","").replace("http://","")
-        r = requests.get("https://" + clean, timeout=10, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
-        if r.status_code != 200:
-            return True, f"HTTP {r.status_code}"
-        # WORDPRESS TYPO: sito inesistente -> redirect a wordpress.com/typo/?...
-        # Esempio: soulamanda.wordpress.com -> "soulamanda.wordpress.com doesn't exist"
+        return "morto", "supereva - wildcard"
+    clean = url.replace("https://", "").replace("http://", "")
+    for tentativo in (1, 2):
+        try:
+            r = requests.get("https://" + clean, timeout=TIMEOUT,
+                             headers={"User-Agent": UA}, allow_redirects=True)
+        except Exception as e:
+            if tentativo == 1:
+                time.sleep(3)
+                continue
+            return "incerto", f"rete: {str(e)[:60]}"
+        if r.status_code in (404, 410):
+            return "morto", f"HTTP {r.status_code}"
         if "wordpress.com/typo" in r.url.lower():
-            return True, "wordpress typo - doesn't exist"
+            return "morto", "wordpress typo - doesn't exist"
+        if r.status_code != 200:
+            # 403/429/5xx/altro: blocco o guasto momentaneo, non morte.
+            if tentativo == 1 and (r.status_code == 429 or r.status_code >= 500):
+                time.sleep(5)
+                continue
+            return "incerto", f"HTTP {r.status_code}"
         testo = r.text.lower()
-        for frase in FRASI_MORTE:
-            if frase in testo:
-                return True, frase
-        for p in PAROLE_PARKING:
-            if p in testo:
-                return True, f"parking {p}"
-        if len(r.text) < 1500 and ("not found" in testo or "non trovato" in testo or "removed" in testo):
-            return True, "corta+errore"
-        return False, "vivo"
-    except Exception as e:
-        return True, str(e)[:60]
+        if len(r.text) < 20000:
+            for frase in FRASI_MORTE:
+                if frase in testo:
+                    return "morto", frase
+            for p in PAROLE_PARKING:
+                if p in testo:
+                    return "morto", f"parking {p}"
+        return "vivo", "vivo"
 
 def main():
     with open(APPENDICE, encoding="utf-8") as f:
         righe = f.read().splitlines()
     intro = righe[:2]
     urls = [r.strip() for r in righe[2:] if r.strip().startswith("http")]
-    vivi = []
-    morti = []
-    duplicati = []
+    vivi, morti, incerti, duplicati = [], [], [], []
     visti = set()
-    rimossi_supereva = 0
     for u in urls:
         chiave = u.lower().strip()
         if chiave in visti:
@@ -72,20 +89,24 @@ def main():
             duplicati.append(u)
             continue
         visti.add(chiave)
-        morto, motivo = e_morto(u)
-        if morto:
+        stato, motivo = controlla(u)
+        if stato == "morto":
             print(f"MORTO {u} - {motivo}")
             morti.append(u)
-            if "supereva" in motivo:
-                rimossi_supereva += 1
+        elif stato == "incerto":
+            print(f"INCERTO (tenuto) {u} - {motivo}")
+            incerti.append(u)
+            vivi.append(u)
         else:
             vivi.append(u)
+        time.sleep(PAUSA)
     with open(APPENDICE, "w", encoding="utf-8") as f:
         f.write(intro[0] + "\n")
         f.write("\n")
         for u in vivi:
             f.write(u + "\n")
-    print(f"Pulito: {len(vivi)} vivi tenuti, {len(morti)} tolti ({rimossi_supereva} supereva), {len(duplicati)} duplicati tolti, da {len(urls)}")
+    print(f"Pulito: {len(vivi)} tenuti ({len(incerti)} incerti), "
+          f"{len(morti)} morti certi tolti, {len(duplicati)} duplicati tolti, da {len(urls)}")
 
 if __name__ == "__main__":
     main()
