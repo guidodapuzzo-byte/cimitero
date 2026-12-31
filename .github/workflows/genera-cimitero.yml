@@ -5,14 +5,21 @@ on:
     # Ogni notte alle 03:00 UTC = 04:00 in Italia
     - cron: '0 3 * * *'
   workflow_dispatch:
-    # Bottone manuale "Run workflow" da GitHub > Actions
+    inputs:
+      modalita:
+        description: 'normale, recupero di un ciclo gia generato, o dry-run'
+        type: choice
+        options: [normale, recupero, dry-run]
+        default: normale
+      ciclo:
+        description: 'Ciclo per recupero/dry-run (vuoto: ultimo nel manifest)'
+        type: string
+        default: ''
 
 permissions:
   contents: write
 
-# Una sola run alla volta (28 dicembre 2026): se una run e' in corso,
-# la successiva aspetta in coda, non la cancella. Stesso gruppo del
-# workflow manuale di pulizia: mai due scritture su main insieme.
+# Una sola run alla volta: mai due scritture su main insieme.
 concurrency:
   group: cimitero-scrittura-main
   cancel-in-progress: false
@@ -20,9 +27,14 @@ concurrency:
 jobs:
   genera:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      ciclo: ${{ steps.ciclo.outputs.ciclo }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -32,14 +44,14 @@ jobs:
       - name: Installa dipendenze
         run: pip install requests
 
+      # In recupero e dry-run il ciclo esiste gia': non si genera nulla,
+      # manifest e macchina restano come sono.
       - name: Genera nuovo cimitero
+        if: github.event_name == 'schedule' || inputs.modalita == 'normale'
         run: python scripts/genera_cimitero_v10.py
 
-      # Commit intermedio (28 dicembre 2026): il ciclo generato si
-      # salva subito. Se cancello o pulizia cadono dopo, la notte
-      # non si perde e il numero non viene rigenerato con altri
-      # candidati. Push con rebase+retry se main e' avanzato.
-      - name: Commit intermedio del ciclo generato
+      - name: Commit del ciclo generato
+        if: github.event_name == 'schedule' || inputs.modalita == 'normale'
         run: |
           git config user.name "cimitero-bot"
           git config user.email "cimitero-bot@users.noreply.github.com"
@@ -57,22 +69,121 @@ jobs:
             [ "$ok" = 1 ] || { echo "Push fallito dopo 3 tentativi"; exit 1; }
           fi
 
-      - name: Aggiorna appendice con i nuovi vivi
-        run: python scripts/aggiorna_appendice.py
+      - name: Numero del ciclo
+        id: ciclo
+        run: |
+          if [ -n "${{ inputs.ciclo }}" ]; then
+            echo "ciclo=${{ inputs.ciclo }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "ciclo=$(python3 -c 'import json; print(json.load(open("manifest.json"))["ultimo_ciclo"])')" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Pulisci appendice dai soft-404
-        run: python scripts/pulisci_appendice.py
+  verifica:
+    needs: genera
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Commit e push
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installa dipendenze
+        run: pip install requests
+
+      - name: Cancello di ingresso
+        run: |
+          if [ "${{ inputs.modalita }}" = "dry-run" ]; then
+            python scripts/aggiorna_appendice.py --ciclo ${{ needs.genera.outputs.ciclo }} --dry-run
+          else
+            python scripts/aggiorna_appendice.py --ciclo ${{ needs.genera.outputs.ciclo }}
+          fi
+
+      - name: Proposta dry-run
+        if: inputs.modalita == 'dry-run'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dryrun-verifica-ciclo-${{ needs.genera.outputs.ciclo }}
+          path: dryrun/
+
+      - name: Promossi di stanotte per la pulizia
+        if: inputs.modalita != 'dry-run'
+        uses: actions/upload-artifact@v4
+        with:
+          name: promossi-ciclo-${{ needs.genera.outputs.ciclo }}
+          path: promossi-oggi.txt
+          if-no-files-found: ignore
+
+      # Commit di fase: solo APPENDICE, incerti e registro.
+      # Manifest, chunk e pagine non si toccano da qui.
+      - name: Commit ingresso
+        if: inputs.modalita != 'dry-run'
         run: |
           git config user.name "cimitero-bot"
           git config user.email "cimitero-bot@users.noreply.github.com"
-          git add manifest.json cimiteri/ APPENDICE.md incerti.json
-          # Se non c'è niente di nuovo, non fare commit
-          git diff --cached --quiet && echo "Nessun aggiornamento" && exit 0
-          git commit -m "Nuovo cimitero $(cat manifest.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["ultimo_ciclo"])') + appendice aggiornata"
-          # Rebase+retry (28 dicembre 2026): se main e' avanzato durante
-          # il lungo run, il push non deve perdere l'intera notte.
+          git add APPENDICE.md incerti.json registro-cicli.json
+          fuori=$(git diff --cached --name-only | grep -v -E '^(APPENDICE\.md|incerti\.json|registro-cicli\.json)$' || true)
+          [ -z "$fuori" ] || { echo "File fuori fase: $fuori"; exit 1; }
+          if git diff --cached --quiet; then
+            echo "Nessun ingresso da salvare"
+            exit 0
+          fi
+          git commit -m "Ciclo ${{ needs.genera.outputs.ciclo }}: ingresso in appendice"
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push; then ok=1; break; fi
+            echo "Push rifiutato, riprovo dopo rebase ($i/3)"
+            sleep 10
+          done
+          [ "$ok" = 1 ] || { echo "Push fallito dopo 3 tentativi"; exit 1; }
+
+  pulizia:
+    needs: [genera, verifica]
+    if: inputs.modalita != 'dry-run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installa dipendenze
+        run: pip install requests
+
+      # I promossi di stanotte arrivano dal job di verifica:
+      # verificati vivi poche ore fa, la pulizia li salta come prima.
+      - name: Promossi di stanotte
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: promossi-ciclo-${{ needs.genera.outputs.ciclo }}
+
+      - name: Pulisci appendice dai soft-404
+        run: python scripts/pulisci_appendice.py --ciclo ${{ needs.genera.outputs.ciclo }}
+
+      - name: Commit pulizia
+        run: |
+          git config user.name "cimitero-bot"
+          git config user.email "cimitero-bot@users.noreply.github.com"
+          git add APPENDICE.md registro-cicli.json
+          fuori=$(git diff --cached --name-only | grep -v -E '^(APPENDICE\.md|registro-cicli\.json)$' || true)
+          [ -z "$fuori" ] || { echo "File fuori fase: $fuori"; exit 1; }
+          if git diff --cached --quiet; then
+            echo "Nessuna pulizia da salvare"
+            exit 0
+          fi
+          git commit -m "Ciclo ${{ needs.genera.outputs.ciclo }}: pulizia appendice"
           ok=0
           for i in 1 2 3; do
             if git pull --rebase origin main && git push; then ok=1; break; fi
