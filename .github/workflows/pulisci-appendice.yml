@@ -6,8 +6,7 @@ on:
 permissions:
   contents: write
 
-# Stesso gruppo del workflow notturno (28 dicembre 2026): mai due
-# scritture su main insieme; chi arriva dopo aspetta, non cancella.
+# Stesso gruppo del workflow notturno: mai due scritture su main insieme.
 concurrency:
   group: cimitero-scrittura-main
   cancel-in-progress: false
@@ -15,9 +14,12 @@ concurrency:
 jobs:
   pulisci:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -27,15 +29,22 @@ jobs:
       - name: Installa requests
         run: pip install requests
 
+      # Pulizia manuale, fuori dal ciclo: --forza perche' quella del
+      # ciclo corrente potrebbe essere gia' segnata nel registro.
       - name: Pulisci APPENDICE.md
-        run: python scripts/pulisci_appendice.py
+        run: python scripts/pulisci_appendice.py --forza
 
       - name: Commit APPENDICE pulita
         run: |
           git config user.name "cimitero-bot"
           git config user.email "cimitero-bot@users.noreply.github.com"
-          git add APPENDICE.md
-          git diff --cached --quiet && echo "Nessun cambiamento" && exit 0
+          git add APPENDICE.md registro-cicli.json
+          fuori=$(git diff --cached --name-only | grep -v -E '^(APPENDICE\.md|registro-cicli\.json)$' || true)
+          [ -z "$fuori" ] || { echo "File fuori fase: $fuori"; exit 1; }
+          if git diff --cached --quiet; then
+            echo "Nessun cambiamento"
+            exit 0
+          fi
           git commit -m "Pulisci appendice - tolti soft-404"
           ok=0
           for i in 1 2 3; do
