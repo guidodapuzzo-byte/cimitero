@@ -149,6 +149,9 @@ def main():
     checkpoint = f"checkpoint-verifica-{ciclo}.json"
     if os.path.exists(checkpoint):
         os.remove(checkpoint)
+    archivio.commit_fase(
+        [archivio.APPENDICE, archivio.INCERTI, archivio.REGISTRO],
+        f"Ciclo {ciclo}: ingresso in appendice")
     print(f"Ingresso ciclo {ciclo}: {nuovi} candidati nuovi, coda {len(coda)}, "
           f"{stats['promossi']} promossi, "
           f"{stats['scartati_morti_certi'] + stats['scartati_scaduti']} scartati, "

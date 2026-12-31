@@ -100,6 +100,9 @@ def main():
     checkpoint = f"checkpoint-pulizia-{ciclo}.json"
     if os.path.exists(checkpoint):
         os.remove(checkpoint)
+    archivio.commit_fase(
+        [archivio.APPENDICE, archivio.REGISTRO],
+        f"Ciclo {ciclo}: pulizia appendice")
     print(f"Pulito ciclo {ciclo}: {stats['tenuti']} tenuti "
           f"({stats['incerti_tenuti']} incerti), "
           f"{stats['morti_certi_tolti']} morti certi tolti, "

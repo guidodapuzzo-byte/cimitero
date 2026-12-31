@@ -17,6 +17,8 @@
 import hashlib
 import json
 import os
+import subprocess
+import time
 from urllib.parse import urlparse
 
 APPENDICE = "APPENDICE.md"
@@ -196,3 +198,34 @@ def applica_pulizia(urls_appendice, risultati, promossi_oggi=()):
         "incerti_tenuti": incerti_tenuti,
     }
     return tenuti, statistiche
+
+def commit_fase(file_ammessi, messaggio):
+    """In GitHub Actions, salva subito la fase appena applicata:
+    commit atomico dei soli file ammessi e push con rebase.
+    Cosi' se la fase successiva cade, questa resta in archivio.
+    Fuori da Actions non fa nulla: il salvataggio e' di chi esegue."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return False
+    def git(*args):
+        return subprocess.run(["git"] + list(args), capture_output=True, text=True)
+    git("config", "user.name", "cimitero-bot")
+    git("config", "user.email", "cimitero-bot@users.noreply.github.com")
+    git("add", *file_ammessi)
+    if git("diff", "--cached", "--quiet").returncode == 0:
+        print("Fase gia' salvata, nessun commit")
+        return False
+    fuori = [r for r in git("diff", "--cached", "--name-only").stdout.splitlines()
+             if r and r not in file_ammessi]
+    if fuori:
+        raise ArchivioNonValido(f"file fuori fase nel commit: {fuori}")
+    esito = git("commit", "-m", messaggio)
+    if esito.returncode != 0:
+        raise ArchivioNonValido(f"commit di fase fallito: {esito.stderr[:200]}")
+    for tentativo in (1, 2, 3):
+        if git("pull", "--rebase", "origin", "main").returncode == 0 and \
+                git("push", "origin", "HEAD:main").returncode == 0:
+            print(f"Fase salvata: {messaggio}")
+            return True
+        print(f"Push di fase rifiutato, riprovo ({tentativo}/3)")
+        time.sleep(10)
+    raise ArchivioNonValido("push di fase fallito dopo 3 tentativi")
