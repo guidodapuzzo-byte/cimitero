@@ -2,5 +2,9 @@
   "verifica": {
     "ultimo_ciclo_applicato": 31,
     "hash_stato": "21c70049b69e33c072bc2007e94e4ecf83987071dd4da7066783bb3eb597fa93"
+  },
+  "pulizia": {
+    "ultimo_ciclo_applicato": 31,
+    "hash_stato": "bfb0cb2dc51a53e19877a4e60453527919bd3dcf6b2db2f9d232b0fd05483e07"
   }
 }

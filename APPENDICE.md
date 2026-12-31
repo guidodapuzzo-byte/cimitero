@@ -499,7 +499,6 @@ https://char91.blogspot.com
 https://sweetbrittany.wordpress.com
 https://nick00.tumblr.com
 https://fabioamore.blogspot.com
-https://zoesmile.tumblr.com
 https://sarah01.tumblr.com
 https://nicola85.blogspot.com
 https://ran92.blogspot.com
