@@ -1,52 +1,52 @@
 {
-  "ultimo_ciclo": 32,
+  "ultimo_ciclo": 33,
   "totale_tombe": 1280,
-  "aggiornato": "2027-01-01",
-  "prossimo_ciclo": 33,
+  "aggiornato": "2027-01-02",
+  "prossimo_ciclo": 34,
   "contenitori": [
     {
-      "file": "cimitero_0032_0.json",
+      "file": "cimitero_0033_0.json",
       "tombe": 160,
       "anni": "formulati, da verificare"
     },
     {
-      "file": "cimitero_0032_1.json",
+      "file": "cimitero_0033_1.json",
       "tombe": 160,
       "anni": "formulati, da verificare"
     },
     {
-      "file": "cimitero_0032_2.json",
+      "file": "cimitero_0033_2.json",
       "tombe": 160,
       "anni": "formulati, da verificare"
     },
     {
-      "file": "cimitero_0032_3.json",
+      "file": "cimitero_0033_3.json",
       "tombe": 160,
       "anni": "formulati, da verificare"
     },
     {
-      "file": "cimitero_0032_4.json",
+      "file": "cimitero_0033_4.json",
       "tombe": 160,
       "anni": "formulati, da verificare"
     },
     {
-      "file": "cimitero_0032_5.json",
+      "file": "cimitero_0033_5.json",
       "tombe": 160,
       "anni": "formulati, da verificare"
     },
     {
-      "file": "cimitero_0032_6.json",
+      "file": "cimitero_0033_6.json",
       "tombe": 160,
       "anni": "formulati, da verificare"
     },
     {
-      "file": "cimitero_0032_7.json",
+      "file": "cimitero_0033_7.json",
       "tombe": 160,
       "anni": "formulati, da verificare"
     }
   ],
   "nota": "1 ciclo = 1280 indirizzi formulati = griglia 32x40, 8 chunk da 160. Indirizzi formulati dal generatore, mai verificati come esistiti: la macchina ripete la domanda.",
-  "totale_cimiteri": 33,
-  "ultimo_aggiornamento": "cimitero_0032",
+  "totale_cimiteri": 34,
+  "ultimo_aggiornamento": "cimitero_0033",
   "motore": "parallelo ITA 70% / EN 30%"
 }
